@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block baslik %}İstatistik{% endblock %}
+{% block icerik %}
+<h1>İstatistik</h1>
+
+<div class="kutular">
+  <div class="kart kutu"><span class="sayi">{{ ist.toplam }}</span> toplam bulgu</div>
+  <div class="kart kutu"><span class="sayi">{{ ist.acik }}</span> açık bulgu</div>
+  <div class="kart kutu"><span class="sayi">{{ ist.kapali }}</span> doğrulanmış</div>
+  <div class="kart kutu"><span class="sayi">{{ ist.gecikmis }}</span> gecikmiş</div>
+  <div class="kart kutu">
+    <span class="sayi">{{ ist.ortalama_cozum_suresi_gun if ist.ortalama_cozum_suresi_gun is not none else "—" }}</span>
+    gün ortalama çözüm süresi
+  </div>
+</div>
+
+<div class="ikili">
+  <section class="kart" aria-labelledby="durum-baslik">
+    <h2 id="durum-baslik">Durumlara göre</h2>
+    <table>
+      <thead><tr><th scope="col">Durum</th><th scope="col">Bulgu sayısı</th></tr></thead>
+      <tbody>
+        {% for kod, sayi in ist.durumlara_gore.items() %}
+          <tr><td>{{ DURUMLAR[kod] }}</td><td>{{ sayi }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="kart" aria-labelledby="onem-baslik">
+    <h2 id="onem-baslik">Açık bulguların önem dağılımı</h2>
+    <table>
+      <thead><tr><th scope="col">Önem</th><th scope="col">Açık bulgu</th></tr></thead>
+      <tbody>
+        {% for kod, sayi in ist.onemlere_gore_acik.items() %}
+          <tr><td>{{ ONEM_DERECELERI[kod].etiket }}</td><td>{{ sayi }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<section class="kart" aria-labelledby="wcag-baslik">
+  <h2 id="wcag-baslik">En sık ihlal edilen WCAG kriterleri</h2>
+  <table>
+    <thead><tr><th scope="col">Kriter</th><th scope="col">Bulgu sayısı</th></tr></thead>
+    <tbody>
+      {% for kod, sayi in ist.wcag_kriterlerine_gore.items() %}
+        <tr><td>{{ kod }} {{ WCAG_KRITERLERI.get(kod, "") }}</td><td>{{ sayi }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

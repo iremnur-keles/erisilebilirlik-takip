@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!--
+  ÖRNEK SİTE: Bu sayfa sunumda incelenmek üzere BİLEREK erişilebilirlik hataları içerir.
+  Hatalar:
+    1. <html> etiketinde lang özniteliği yok           -> WCAG 3.1.1
+    2. Logo görselinde alt metni yok                     -> WCAG 1.1.1
+    3. Gri metin (#999) beyaz zeminde düşük kontrastlı   -> WCAG 1.4.3
+    4. E-posta alanının <label> etiketi yok              -> WCAG 3.3.2
+    5. "Buraya tıklayın" bağlantısı amacını söylemiyor   -> WCAG 2.4.4
+    6. Klavyeyle erişilemeyen <div> "buton"              -> WCAG 2.1.1
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Kampüs Kafe</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .soluk { color: #999999; }
+    .sahte-dugme { display: inline-block; background: #2b8a3e; color: #fff; padding: .5rem 1rem; cursor: pointer; }
+    .logo { width: 80px; height: 80px; background: #2b8a3e; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <img class="logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%232b8a3e'/%3E%3C/svg%3E">
+  <h1>Kampüs Kafe</h1>
+  <p class="soluk">Her gün 08.00 - 20.00 arası açığız. Öğrencilere %10 indirim!</p>
+
+  <h2>Bültenimize katılın</h2>
+  <input type="email" placeholder="e-posta">
+  <div class="sahte-dugme" onclick="alert('Kaydoldunuz!')">Kaydol</div>
+
+  <p>Menümüzü görmek için <a href="#">buraya tıklayın</a>.</p>
+</body>
+</html>

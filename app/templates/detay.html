@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block baslik %}Bulgu #{{ bulgu.id }}{% endblock %}
+{% block icerik %}
+<p><a href="{{ url_for('web.bulgu_listesi') }}">← Bulgulara dön</a></p>
+<h1>#{{ bulgu.id }} {{ bulgu.baslik }}</h1>
+
+<div class="ikili">
+  <section class="kart" aria-labelledby="bilgi-baslik">
+    <h2 id="bilgi-baslik">Bulgu bilgileri</h2>
+    <dl>
+      <dt>Durum</dt>
+      <dd><span class="rozet durum-{{ bulgu.durum }}">{{ DURUMLAR[bulgu.durum] }}</span>
+        {% if bulgu.gecikmis %}<span class="rozet gecikmis">Gecikmiş</span>{% endif %}</dd>
+      <dt>Önem</dt>
+      <dd><span class="rozet onem-{{ bulgu.onem }}">{{ ONEM_DERECELERI[bulgu.onem].etiket }}</span></dd>
+      <dt>WCAG kriteri</dt>
+      <dd>{{ bulgu.wcag_kriteri }} {{ WCAG_KRITERLERI.get(bulgu.wcag_kriteri, "") }}</dd>
+      <dt>Sayfa</dt>
+      <dd><a href="{{ bulgu.sayfa_url }}">{{ bulgu.sayfa_url }}</a></dd>
+      <dt>Açıklama</dt>
+      <dd>{{ bulgu.aciklama or "—" }}</dd>
+      <dt>Atanan</dt>
+      <dd>{% if bulgu.aktif_gorev %}{{ bulgu.aktif_gorev.atanan_ad }} (son tarih {{ bulgu.aktif_gorev.son_tarih }}){% else %}—{% endif %}</dd>
+      <dt>Kayıt tarihi</dt>
+      <dd>{{ bulgu.olusturma_tarihi.replace("T", " ") }}</dd>
+    </dl>
+  </section>
+
+  <section class="kart" aria-labelledby="islem-baslik">
+    <h2 id="islem-baslik">Yapılabilecek işlemler</h2>
+    {% set izinli = IZINLI_GECISLER[bulgu.durum] %}
+
+    {% if 'atandi' in izinli %}
+    <form method="post" action="{{ url_for('web.gorev_ata', bulgu_id=bulgu.id) }}">
+      <h3>{{ "Yeniden ata" if bulgu.durum == 'atandi' else "Görev ata" }}</h3>
+      <label for="atanan_id">Geliştirici</label>
+      <select id="atanan_id" name="atanan_id" required>
+        {% for k in kullanicilar if k.rol == 'gelistirici' %}
+          <option value="{{ k.id }}">{{ k.ad }}</option>
+        {% endfor %}
+      </select>
+      <label for="son_tarih">Son tarih <span class="aciklama">(boş bırakılırsa önem derecesine göre hesaplanır)</span></label>
+      <input id="son_tarih" name="son_tarih" type="date">
+      <button type="submit">Ata</button>
+    </form>
+    {% endif %}
+
+    {% if 'duzeltildi' in izinli %}
+    <form method="post" action="{{ url_for('web.duzeltildi', bulgu_id=bulgu.id) }}">
+      <h3>Düzeltildi olarak işaretle</h3>
+      <label for="duzeltme_notu">Ne düzeltildi?</label>
+      <textarea id="duzeltme_notu" name="duzeltme_notu" rows="3"></textarea>
+      <button type="submit">Düzeltildi</button>
+    </form>
+    {% endif %}
+
+    {% if 'dogrulandi' in izinli %}
+    <form method="post" action="{{ url_for('web.dogrula', bulgu_id=bulgu.id) }}">
+      <h3>Düzeltmeyi doğrula</h3>
+      <label for="dogrulayan_id">Doğrulayan</label>
+      <select id="dogrulayan_id" name="dogrulayan_id" required>
+        {% for k in kullanicilar %}
+          <option value="{{ k.id }}">{{ k.ad }} ({{ ROLLER[k.rol] }})</option>
+        {% endfor %}
+      </select>
+      <fieldset>
+        <legend>Sonuç</legend>
+        <label class="secenek"><input type="radio" name="sonuc" value="basarili" required> Başarılı (bulgu kapanır)</label>
+        <label class="secenek"><input type="radio" name="sonuc" value="basarisiz"> Başarısız (bulgu yeniden açılır)</label>
+      </fieldset>
+      <label for="d-aciklama">Açıklama <span class="aciklama">(başarısızsa zorunlu)</span></label>
+      <textarea id="d-aciklama" name="aciklama" rows="2"></textarea>
+      <button type="submit">Kaydet</button>
+    </form>
+    {% endif %}
+
+    {% if not izinli %}
+      <p>Bu bulgu doğrulanmış ve kapatılmıştır. Başka işlem yapılamaz.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="kart" aria-labelledby="gecmis-baslik">
+  <h2 id="gecmis-baslik">Durum geçmişi</h2>
+  <ol class="zaman-cizelgesi">
+    {% for h in bulgu.gecmis %}
+      <li>
+        <time datetime="{{ h.tarih }}">{{ h.tarih.replace("T", " ") }}</time>:
+        {% if h.eski_durum %}{{ DURUMLAR[h.eski_durum] }} → {% endif %}<strong>{{ DURUMLAR[h.yeni_durum] }}</strong>
+        {% if h.aciklama %}<br><span class="aciklama">{{ h.aciklama }}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

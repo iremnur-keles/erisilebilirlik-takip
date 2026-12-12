@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}Erişilebilirlik Hata Takip{% endblock %} · Erişilebilirlik Hata Takip Sistemi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="atla" href="#icerik">İçeriğe geç</a>
+  <header class="ust">
+    <div class="kap">
+      <a class="logo" href="{{ url_for('web.bulgu_listesi') }}">Erişilebilirlik Hata Takip</a>
+      <nav aria-label="Ana menü">
+        <ul>
+          <li><a href="{{ url_for('web.bulgu_listesi') }}">Bulgular</a></li>
+          <li><a href="{{ url_for('web.bulgu_yeni') }}">Yeni bulgu</a></li>
+          <li><a href="{{ url_for('web.istatistik') }}">İstatistik</a></li>
+          <li><a href="{{ url_for('web.ornek_site') }}">Örnek site</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik" class="kap" tabindex="-1">
+    {% with mesajlar = get_flashed_messages(with_categories=true) %}
+      {% for kategori, mesaj in mesajlar %}
+        <div class="bildirim bildirim-{{ kategori }}" role="{{ 'alert' if kategori == 'hata' else 'status' }}">
+          {{ mesaj }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block icerik %}{% endblock %}
+  </main>
+</body>
+</html>

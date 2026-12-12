@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block baslik %}Bulgular{% endblock %}
+{% block icerik %}
+<div class="baslik-satiri">
+  <h1>Bulgular</h1>
+  <a class="dugme" href="{{ url_for('web.bulgu_yeni') }}">+ Yeni bulgu</a>
+</div>
+
+<form class="filtre" method="get" action="{{ url_for('web.bulgu_listesi') }}" aria-label="Bulgu filtreleri">
+  <div>
+    <label for="f-onem">Önem</label>
+    <select id="f-onem" name="onem">
+      <option value="">Tümü</option>
+      {% for kod, o in ONEM_DERECELERI.items() %}
+        <option value="{{ kod }}" {% if filtreler.onem == kod %}selected{% endif %}>{{ o.etiket }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="f-durum">Durum</label>
+    <select id="f-durum" name="durum">
+      <option value="">Tümü</option>
+      {% for kod, etiket in DURUMLAR.items() %}
+        <option value="{{ kod }}" {% if filtreler.durum == kod %}selected{% endif %}>{{ etiket }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="f-atanan">Atanan kişi</label>
+    <select id="f-atanan" name="atanan_id">
+      <option value="">Tümü</option>
+      {% for k in kullanicilar if k.rol == 'gelistirici' %}
+        <option value="{{ k.id }}" {% if filtreler.atanan_id == k.id|string %}selected{% endif %}>{{ k.ad }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit">Filtrele</button>
+  <a href="{{ url_for('web.bulgu_listesi') }}">Temizle</a>
+</form>
+
+{% if bulgular %}
+<table>
+  <caption class="gizli">Bulgular; önem sırasına göre sıralı</caption>
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">Başlık</th>
+      <th scope="col">WCAG</th>
+      <th scope="col">Önem</th>
+      <th scope="col">Durum</th>
+      <th scope="col">Atanan</th>
+      <th scope="col">Son tarih</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in bulgular %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td><a href="{{ url_for('web.bulgu_detay', bulgu_id=b.id) }}">{{ b.baslik }}</a></td>
+      <td>{{ b.wcag_kriteri }}</td>
+      <td><span class="rozet onem-{{ b.onem }}">{{ ONEM_DERECELERI[b.onem].etiket }}</span></td>
+      <td><span class="rozet durum-{{ b.durum }}">{{ DURUMLAR[b.durum] }}</span></td>
+      <td>{{ b.atanan_ad or "—" }}</td>
+      <td>
+        {{ b.son_tarih or "—" }}
+        {% if b.gecikmis %}<span class="rozet gecikmis">Gecikmiş</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Bu filtreye uyan bulgu yok.</p>
+{% endif %}
+{% endblock %}

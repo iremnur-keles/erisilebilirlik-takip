@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block baslik %}Yeni bulgu{% endblock %}
+{% block icerik %}
+<h1>Yeni bulgu kaydet</h1>
+<p class="aciklama">Yıldızlı (*) alanlar zorunludur.</p>
+
+<form class="kart form" method="post" action="{{ url_for('web.bulgu_yeni') }}">
+  <label for="baslik">Başlık *</label>
+  <input id="baslik" name="baslik" required minlength="3" maxlength="200" value="{{ form.get('baslik', '') }}">
+
+  <label for="sayfa_url">Sayfa URL'si *</label>
+  <input id="sayfa_url" name="sayfa_url" type="url" required placeholder="https://ornek.com/sayfa"
+         value="{{ form.get('sayfa_url', '') }}">
+
+  <label for="wcag_kriteri">WCAG kriteri *</label>
+  <select id="wcag_kriteri" name="wcag_kriteri" required>
+    <option value="">Seçin</option>
+    {% for kod, ad in WCAG_KRITERLERI.items() %}
+      <option value="{{ kod }}" {% if form.get('wcag_kriteri') == kod %}selected{% endif %}>{{ kod }} {{ ad }}</option>
+    {% endfor %}
+  </select>
+
+  <fieldset>
+    <legend>Önem derecesi *</legend>
+    {% for kod, o in ONEM_DERECELERI.items() %}
+      <label class="secenek">
+        <input type="radio" name="onem" value="{{ kod }}" required {% if form.get('onem') == kod %}checked{% endif %}>
+        {{ o.etiket }} <span class="aciklama">({{ o.cozum_suresi_gun }} gün içinde çözülmeli)</span>
+      </label>
+    {% endfor %}
+  </fieldset>
+
+  <label for="aciklama">Açıklama</label>
+  <textarea id="aciklama" name="aciklama" rows="4">{{ form.get('aciklama', '') }}</textarea>
+
+  <label for="olusturan_id">Kaydeden</label>
+  <select id="olusturan_id" name="olusturan_id">
+    <option value="">Belirtilmedi</option>
+    {% for k in kullanicilar %}
+      <option value="{{ k.id }}" {% if form.get('olusturan_id') == k.id|string %}selected{% endif %}>{{ k.ad }} ({{ ROLLER[k.rol] }})</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit">Kaydet</button>
+</form>
+{% endblock %}
