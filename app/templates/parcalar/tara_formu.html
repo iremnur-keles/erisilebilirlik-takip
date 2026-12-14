@@ -1,0 +1,11 @@
+{# Site adresi yapıştırıp tarama başlatılan arama çubuğu #}
+<form class="tara-formu" method="post" action="{{ url_for('web.url_tara') }}" role="search" aria-label="Site tara">
+  <label for="tara-url">Taranacak sitenin adresi</label>
+  <div class="tara-satiri">
+    <input id="tara-url" name="url" type="text" inputmode="url" required
+           placeholder="https://… adresini buraya yapıştırın" value="{{ varsayilan_url or '' }}">
+    <button type="submit">Tara</button>
+  </div>
+  <p class="aciklama">Sistem sayfayı inceler, erişilebilirlik sorunlarını bulur ve her birini bulgu olarak kaydeder.
+    Denemek için örnek site: <code>{{ ornek_url }}</code></p>
+</form>

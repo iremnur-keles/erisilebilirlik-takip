@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block baslik %}{{ site.ad }}{% endblock %}
+{% block icerik %}
+<p><a href="{{ url_for('web.siteler') }}">← Sitelere dön</a></p>
+
+<div class="site-ust">
+  <div>
+    <h1>{{ site.ad }}</h1>
+    <p><a href="{{ site.url }}" target="_blank" rel="noopener">{{ site.url }}<span class="gizli"> (yeni sekmede açılır)</span> ↗</a></p>
+    {% if site.barindiriliyor %}
+      <p class="aciklama">Bu site sistemde barındırılıyor: bulunan sorunlar tek düğmeyle otomatik düzeltilebilir.</p>
+    {% else %}
+      <p class="aciklama">Bu site sistemde barındırılmıyor: sorunlar bulunur ve düzeltilmiş kod önerilir;
+        kodu sitenin sahibi değiştirir, ardından yeniden taranarak doğrulanır.</p>
+    {% endif %}
+  </div>
+  <div class="kart puan-kart" aria-live="polite">
+    <span class="aciklama">Erişilebilirlik puanı</span>
+    {% if site.son_tarama %}
+      {% set puan = site.son_tarama.puan %}{% include "parcalar/puan.html" %}
+      <span class="aciklama">{{ site.son_tarama.sorun_sayisi }} sorun</span>
+    {% else %}
+      <strong>—</strong><span class="aciklama">Henüz taranmadı</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="dugme-satiri">
+  <form method="post" action="{{ url_for('web.site_tara', site_id=site.id) }}">
+    <button type="submit">{{ "Yeniden tara" if site.son_tarama else "Siteyi tara" }}</button>
+  </form>
+  {% set duzeltilebilir = site.bulgular | selectattr("kural_kodu") | selectattr("durum", "in", ["acik", "atandi", "yeniden_acildi"]) | list %}
+  {% if site.barindiriliyor and duzeltilebilir %}
+  <form method="post" action="{{ url_for('web.tumunu_duzelt', site_id=site.id) }}">
+    <button type="submit" class="basari-dugme">Tümünü otomatik düzelt ({{ duzeltilebilir | length }})</button>
+  </form>
+  {% endif %}
+  <a class="dugme ikincil" href="{{ site.url }}" target="_blank" rel="noopener">Siteyi aç ↗</a>
+</div>
+
+<h2>Bulgular</h2>
+{% if site.bulgular %}
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Sorun</th>
+      <th scope="col">WCAG</th>
+      <th scope="col">Önem</th>
+      <th scope="col">Durum</th>
+      <th scope="col">İşlem</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in site.bulgular %}
+    <tr>
+      <td><a href="{{ url_for('web.bulgu_detay', bulgu_id=b.id) }}">{{ b.baslik }}</a></td>
+      <td>{{ b.wcag_kriteri }}</td>
+      <td><span class="rozet onem-{{ b.onem }}">{{ ONEM_DERECELERI[b.onem].etiket }}</span></td>
+      <td><span class="rozet durum-{{ b.durum }}">{{ DURUMLAR[b.durum] }}</span></td>
+      <td>
+        {% if site.barindiriliyor and b.kural_kodu and b.durum in ["acik", "atandi", "yeniden_acildi"] %}
+          <form method="post" action="{{ url_for('web.otomatik_duzelt', bulgu_id=b.id) }}">
+            <input type="hidden" name="geri" value="site">
+            <input type="hidden" name="site_id" value="{{ site.id }}">
+            <button type="submit" class="basari-dugme kucuk">Düzelt</button>
+          </form>
+        {% elif b.durum == 'dogrulandi' %}
+          <span aria-hidden="true">✅</span> Çözüldü
+        {% else %}
+          <a href="{{ url_for('web.bulgu_detay', bulgu_id=b.id) }}">Ayrıntı</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Bu site için bulgu yok.{% if not site.son_tarama %} Başlamak için <strong>Siteyi tara</strong> düğmesine basın.{% endif %}</p>
+{% endif %}
+
+{% if site.taramalar %}
+<section class="kart" aria-labelledby="tarama-gecmisi">
+  <h2 id="tarama-gecmisi">Tarama geçmişi</h2>
+  <ol class="zaman-cizelgesi">
+    {% for t in site.taramalar %}
+      <li><time datetime="{{ t.tarih }}">{{ t.tarih.replace("T", " ") }}</time>: {{ t.sorun_sayisi }} sorun, puan <strong>{{ t.puan }}</strong></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% endblock %}

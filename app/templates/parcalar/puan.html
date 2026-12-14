@@ -1,0 +1,3 @@
+{# Erişilebilirlik puanı rozeti. Beklenen değişken: puan #}
+{% set seviye = "iyi" if puan >= 90 else ("orta" if puan >= 60 else "kotu") %}
+<span class="puan puan-{{ seviye }}"><strong>{{ puan }}</strong><span class="puan-alt">/100</span></span>

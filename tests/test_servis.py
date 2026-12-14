@@ -80,10 +80,11 @@ def _duzeltilmis_bulgu(db, veri):
     return bulgu_id
 
 
-def test_atanmamis_bulgu_duzeltildi_yapilamaz(db, gecerli_bulgu):
+def test_atanmamis_bulgu_elle_duzeltildi_yapilamaz(db, gecerli_bulgu):
     bulgu_id = servis.bulgu_olustur(db, gecerli_bulgu)
     with pytest.raises(GecersizDurumGecisiHatasi):
         servis.duzeltildi_isaretle(db, bulgu_id, "düzelttim")
+    assert servis.bulgu_getir(db, bulgu_id)["durum"] == "acik"
 
 
 def test_duzeltme_notu_bos_olamaz(db, gecerli_bulgu):

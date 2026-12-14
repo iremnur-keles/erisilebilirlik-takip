@@ -1,12 +1,26 @@
 {% extends "base.html" %}
 {% block baslik %}Bulgular{% endblock %}
 {% block icerik %}
+<section class="kart vurgulu" aria-labelledby="tara-baslik">
+  <h1 id="tara-baslik" class="kucuk-h1">Bir siteyi tara</h1>
+  {% include "parcalar/tara_formu.html" %}
+</section>
+
 <div class="baslik-satiri">
-  <h1>Bulgular</h1>
-  <a class="dugme" href="{{ url_for('web.bulgu_yeni') }}">+ Yeni bulgu</a>
+  <h2 class="buyuk-h2">Bulgular</h2>
+  <a class="dugme ikincil" href="{{ url_for('web.bulgu_yeni') }}">+ Elle bulgu ekle</a>
 </div>
 
 <form class="filtre" method="get" action="{{ url_for('web.bulgu_listesi') }}" aria-label="Bulgu filtreleri">
+  <div>
+    <label for="f-site">Site</label>
+    <select id="f-site" name="site_id">
+      <option value="">Tümü</option>
+      {% for s in siteler %}
+        <option value="{{ s.id }}" {% if filtreler.site_id == s.id|string %}selected{% endif %}>{{ s.ad }}</option>
+      {% endfor %}
+    </select>
+  </div>
   <div>
     <label for="f-onem">Önem</label>
     <select id="f-onem" name="onem">
@@ -45,24 +59,27 @@
     <tr>
       <th scope="col">#</th>
       <th scope="col">Başlık</th>
+      <th scope="col">Site</th>
       <th scope="col">WCAG</th>
       <th scope="col">Önem</th>
       <th scope="col">Durum</th>
-      <th scope="col">Atanan</th>
-      <th scope="col">Son tarih</th>
+      <th scope="col">Atanan / son tarih</th>
     </tr>
   </thead>
   <tbody>
     {% for b in bulgular %}
     <tr>
       <td>{{ b.id }}</td>
-      <td><a href="{{ url_for('web.bulgu_detay', bulgu_id=b.id) }}">{{ b.baslik }}</a></td>
+      <td>
+        <a href="{{ url_for('web.bulgu_detay', bulgu_id=b.id) }}">{{ b.baslik }}</a>
+        <br><span class="rozet kaynak-{{ b.kaynak }}">{{ "Otomatik tarama" if b.kaynak == 'tarama' else "Elle girildi" }}</span>
+      </td>
+      <td>{{ b.site_ad or b.sayfa_url.split('/')[2] }}</td>
       <td>{{ b.wcag_kriteri }}</td>
       <td><span class="rozet onem-{{ b.onem }}">{{ ONEM_DERECELERI[b.onem].etiket }}</span></td>
       <td><span class="rozet durum-{{ b.durum }}">{{ DURUMLAR[b.durum] }}</span></td>
-      <td>{{ b.atanan_ad or "—" }}</td>
       <td>
-        {{ b.son_tarih or "—" }}
+        {% if b.atanan_ad %}{{ b.atanan_ad }}<br><span class="aciklama">{{ b.son_tarih }}</span>{% else %}—{% endif %}
         {% if b.gecikmis %}<span class="rozet gecikmis">Gecikmiş</span>{% endif %}
       </td>
     </tr>

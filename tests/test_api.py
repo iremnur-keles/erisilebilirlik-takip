@@ -73,3 +73,34 @@ def test_listeleme_filtresi(client, gecerli_bulgu):
     yanit = client.get("/api/bulgular?onem=kritik")
     assert [b["onem"] for b in yanit.get_json()] == ["kritik"]
     assert client.get("/api/bulgular?onem=hatali").status_code == 400
+
+
+# --- Tarama ve otomatik düzeltme API'si ---------------------------------------
+
+def test_api_ile_tara_duzelt_dogrula(client, app, ornek_site_id):
+    yanit = client.post(f"/api/siteler/{ornek_site_id}/tara")
+    assert yanit.status_code == 200 and yanit.get_json()["bulunan"] == 7
+
+    bulgular = client.get(f"/api/bulgular?site_id={ornek_site_id}").get_json()
+    hedef = next(b for b in bulgular if b["kural_kodu"] == "kontrast")
+    yanit = client.post(f"/api/bulgular/{hedef['id']}/otomatik-duzelt", json={})
+    assert yanit.status_code == 200
+    assert yanit.get_json()["durum"] == "dogrulandi"
+
+    # Kapanmış bulguyu tekrar düzeltmeye çalışmak 409 döner
+    assert client.post(f"/api/bulgular/{hedef['id']}/otomatik-duzelt").status_code == 409
+
+    yanit = client.post(f"/api/siteler/{ornek_site_id}/tumunu-duzelt")
+    assert yanit.get_json() == {"duzeltilen": 6, "basarisiz": 0}
+    assert client.get(f"/api/siteler/{ornek_site_id}").get_json()["son_tarama"]["puan"] == 100
+
+
+def test_api_gecersiz_adres_400(client):
+    yanit = client.post("/api/siteler/tara", json={"url": "ftp://abc"})
+    assert yanit.status_code == 400
+    assert "hata" in yanit.get_json()
+
+
+def test_api_elle_bulguda_otomatik_dogrulama_422(client, gecerli_bulgu):
+    bulgu_id = _bulgu_ekle(client, gecerli_bulgu)
+    assert client.post(f"/api/bulgular/{bulgu_id}/otomatik-dogrula").status_code == 422

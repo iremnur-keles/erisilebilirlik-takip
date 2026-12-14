@@ -5,8 +5,10 @@ import os
 from flask import Flask, jsonify, render_template, request
 
 from . import db
+from .db import ORNEK_SITE_URL
 from .kurallar import (DOGRULAMA_SONUCLARI, DURUMLAR, IZINLI_GECISLER, ONEM_DERECELERI,
                        ROLLER, WCAG_KRITERLERI)
+from .tarayici import KURALLAR as TARAMA_KURALLARI
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -14,6 +16,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY", "gelistirme-anahtari"),
         DATABASE=os.path.join(app.instance_path, "takip.sqlite"),
+        # Sistemin barındırdığı (ve otomatik düzeltebildiği) sitelerin çalışma kopyaları
+        SITE_KLASORU=os.path.join(app.instance_path, "siteler"),
     )
     if test_config:
         app.config.update(test_config)
@@ -40,6 +44,8 @@ def create_app(test_config: dict | None = None) -> Flask:
             "ROLLER": ROLLER,
             "DOGRULAMA_SONUCLARI": DOGRULAMA_SONUCLARI,
             "WCAG_KRITERLERI": WCAG_KRITERLERI,
+            "TARAMA_KURALLARI": TARAMA_KURALLARI,
+            "ornek_url": ORNEK_SITE_URL,
         }
 
     @app.errorhandler(404)

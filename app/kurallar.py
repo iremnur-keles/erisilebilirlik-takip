@@ -30,11 +30,14 @@ DURUMLAR = {
 
 # Durum makinesi: her durumdan hangi durumlara geçilebileceği.
 # "atandi" -> "atandi" geçişi, görevin başka birine yeniden atanmasıdır.
+# "acik"/"yeniden_acildi" -> "duzeltildi" geçişi yalnızca sistemin OTOMATİK
+# düzeltmesi içindir; elle düzeltme için bulgunun önce atanmış olması gerekir
+# (bu ek kural servis.duzeltildi_isaretle içinde kontrol edilir).
 IZINLI_GECISLER = {
-    "acik": {"atandi"},
+    "acik": {"atandi", "duzeltildi"},
     "atandi": {"atandi", "duzeltildi"},
     "duzeltildi": {"dogrulandi", "yeniden_acildi"},
-    "yeniden_acildi": {"atandi"},
+    "yeniden_acildi": {"atandi", "duzeltildi"},
     "dogrulandi": set(),  # son durum: kapanmış bulgu değiştirilemez
 }
 
@@ -56,6 +59,7 @@ WCAG_KRITERLERI = {
     "1.4.4": "Metni Yeniden Boyutlandırma",
     "1.4.11": "Metin Dışı Kontrast",
     "2.1.1": "Klavye",
+    "2.2.2": "Duraklatma, Durdurma, Gizleme",
     "2.4.1": "Blokları Atlama",
     "2.4.4": "Bağlantı Amacı",
     "2.4.7": "Görünür Odak",

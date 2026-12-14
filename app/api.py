@@ -34,6 +34,7 @@ def bulgu_listesi():
         onem=request.args.get("onem"),
         durum=request.args.get("durum"),
         atanan_id=request.args.get("atanan_id"),
+        site_id=request.args.get("site_id"),
     )
     return jsonify(bulgular)
 
@@ -72,6 +73,51 @@ def dogrulama(bulgu_id: int):
     db = get_db()
     servis.dogrula(db, bulgu_id, veri.get("dogrulayan_id"), veri.get("sonuc", ""),
                    veri.get("aciklama", ""))
+    return jsonify(servis.bulgu_getir(db, bulgu_id))
+
+
+# --- Site tarama ve otomatik düzeltme -----------------------------------------
+
+@api_bp.get("/siteler")
+def site_listesi():
+    return jsonify(servis.siteleri_listele(get_db()))
+
+
+@api_bp.post("/siteler/tara")
+def url_tara():
+    """Gövde: {"url": "https://...", "ad": "isteğe bağlı"}. Site yoksa kaydeder ve tarar."""
+    veri = _json_govde()
+    sonuc = servis.url_tara(get_db(), veri.get("url", ""), veri.get("ad", ""))
+    return jsonify(sonuc), 201
+
+
+@api_bp.get("/siteler/<int:site_id>")
+def site_detay(site_id: int):
+    return jsonify(servis.site_getir(get_db(), site_id))
+
+
+@api_bp.post("/siteler/<int:site_id>/tara")
+def site_tara(site_id: int):
+    return jsonify(servis.site_tara(get_db(), site_id))
+
+
+@api_bp.post("/siteler/<int:site_id>/tumunu-duzelt")
+def tumunu_duzelt(site_id: int):
+    return jsonify(servis.tumunu_duzelt(get_db(), site_id))
+
+
+@api_bp.post("/bulgular/<int:bulgu_id>/otomatik-duzelt")
+def otomatik_duzelt(bulgu_id: int):
+    veri = request.get_json(silent=True) or {}
+    db = get_db()
+    servis.otomatik_duzelt(db, bulgu_id, veri.get("metin") if isinstance(veri, dict) else None)
+    return jsonify(servis.bulgu_getir(db, bulgu_id))
+
+
+@api_bp.post("/bulgular/<int:bulgu_id>/otomatik-dogrula")
+def otomatik_dogrula(bulgu_id: int):
+    db = get_db()
+    servis.otomatik_dogrula(db, bulgu_id)
     return jsonify(servis.bulgu_getir(db, bulgu_id))
 
 

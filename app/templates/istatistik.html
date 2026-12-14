@@ -8,11 +8,38 @@
   <div class="kart kutu"><span class="sayi">{{ ist.acik }}</span> açık bulgu</div>
   <div class="kart kutu"><span class="sayi">{{ ist.kapali }}</span> doğrulanmış</div>
   <div class="kart kutu"><span class="sayi">{{ ist.gecikmis }}</span> gecikmiş</div>
+  <div class="kart kutu"><span class="sayi">{{ ist.taramayla_bulunan }}</span> otomatik taramayla bulunan</div>
+  <div class="kart kutu"><span class="sayi">{{ ist.otomatik_duzeltilen }}</span> otomatik düzeltilip doğrulanan</div>
   <div class="kart kutu">
-    <span class="sayi">{{ ist.ortalama_cozum_suresi_gun if ist.ortalama_cozum_suresi_gun is not none else "—" }}</span>
-    gün ortalama çözüm süresi
+    {% set gun = ist.ortalama_cozum_suresi_gun %}
+    {% if gun is none %}<span class="sayi">—</span> ortalama çözüm süresi
+    {% elif gun < 1 %}<span class="sayi">{{ [(gun * 1440) | round | int, 1] | max }} dk</span> ortalama çözüm süresi
+    {% else %}<span class="sayi">{{ gun }}</span> gün ortalama çözüm süresi{% endif %}
   </div>
 </div>
+
+{% if siteler %}
+<section class="kart" aria-labelledby="site-puan-baslik">
+  <h2 id="site-puan-baslik">Sitelerin erişilebilirlik puanları</h2>
+  <table>
+    <thead><tr><th scope="col">Site</th><th scope="col">İlk tarama</th><th scope="col">Son durum</th><th scope="col">Açık bulgu</th></tr></thead>
+    <tbody>
+      {% for s in siteler %}
+      <tr>
+        <td><a href="{{ url_for('web.site_detay', site_id=s.id) }}">{{ s.ad }}</a></td>
+        {% if s.son_tarama %}
+          <td>{% set puan = s.ilk_puan %}{% include "parcalar/puan.html" %}</td>
+          <td>{% set puan = s.son_tarama.puan %}{% include "parcalar/puan.html" %}</td>
+        {% else %}
+          <td colspan="2"><span class="aciklama">Henüz taranmadı</span></td>
+        {% endif %}
+        <td>{{ s.acik_bulgu }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
 
 <div class="ikili">
   <section class="kart" aria-labelledby="durum-baslik">

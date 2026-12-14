@@ -10,11 +10,13 @@ from app.kurallar import gecikmis_mi, gecis_kontrol_et, son_tarih_hesapla
 
 @pytest.mark.parametrize("mevcut, hedef", [
     ("acik", "atandi"),
+    ("acik", "duzeltildi"),          # yalnızca otomatik düzeltme bu geçişi kullanır
     ("atandi", "duzeltildi"),
     ("atandi", "atandi"),            # yeniden atama
     ("duzeltildi", "dogrulandi"),
     ("duzeltildi", "yeniden_acildi"),
     ("yeniden_acildi", "atandi"),
+    ("yeniden_acildi", "duzeltildi"),  # otomatik düzeltmenin yeniden denenmesi
 ])
 def test_izinli_gecisler_hata_vermez(mevcut, hedef):
     gecis_kontrol_et(mevcut, hedef)  # hata fırlatmazsa test geçer
@@ -22,7 +24,6 @@ def test_izinli_gecisler_hata_vermez(mevcut, hedef):
 
 @pytest.mark.parametrize("mevcut, hedef", [
     ("acik", "dogrulandi"),          # doğrulamadan önce düzeltme şart
-    ("acik", "duzeltildi"),          # atanmadan düzeltilemez
     ("atandi", "dogrulandi"),
     ("dogrulandi", "acik"),          # kapanan bulgu değiştirilemez
     ("dogrulandi", "atandi"),

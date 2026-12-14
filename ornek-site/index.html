@@ -1,34 +1,55 @@
 <!DOCTYPE html>
 <!--
   ÖRNEK SİTE: Bu sayfa sunumda incelenmek üzere BİLEREK erişilebilirlik hataları içerir.
-  Hatalar:
-    1. <html> etiketinde lang özniteliği yok           -> WCAG 3.1.1
-    2. Logo görselinde alt metni yok                     -> WCAG 1.1.1
-    3. Gri metin (#999) beyaz zeminde düşük kontrastlı   -> WCAG 1.4.3
-    4. E-posta alanının <label> etiketi yok              -> WCAG 3.3.2
-    5. "Buraya tıklayın" bağlantısı amacını söylemiyor   -> WCAG 2.4.4
-    6. Klavyeyle erişilemeyen <div> "buton"              -> WCAG 2.1.1
+  Sistem bu dosyanın bir kopyasını tarar ve düzeltir; bu orijinal dosya hiç değişmez.
+  "Demo verilerini sıfırla" düğmesi kopyayı bu orijinalle yeniden oluşturur.
+
+  Bilerek bırakılan hatalar (hepsi gözle görülür):
+    1. Durmadan kayan kampanya yazısı (marquee)              -> WCAG 2.2.2
+    2. Fiyat ve çalışma saatleri açık gri: okunmuyor         -> WCAG 1.4.3
+    3. "Sipariş ver" butonu: sarı zemin üstünde beyaz yazı   -> WCAG 1.4.3
+    4. Menü görseli yüklenemiyor ve alt metni yok            -> WCAG 1.1.1
+    5. Sipariş formunda etiket yok, yalnızca silik ipucu var -> WCAG 3.3.2 (2 alan)
+    6. "Buraya tıklayın" bağlantısı amacını söylemiyor       -> WCAG 2.4.4
 -->
-<html>
+<html lang="tr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kampüs Kafe</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    .soluk { color: #999999; }
-    .sahte-dugme { display: inline-block; background: #2b8a3e; color: #fff; padding: .5rem 1rem; cursor: pointer; }
-    .logo { width: 80px; height: 80px; background: #2b8a3e; border-radius: 50%; }
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 1.5rem auto; padding: 0 1rem; font-size: 18px; color: #222222; }
+    header { display: flex; align-items: center; gap: 1rem; }
+    .logo { width: 64px; height: 64px; }
+    .kampanya { background: #fff3cd; padding: .4rem .6rem; font-weight: bold; }
+    .bilgi { color: #c8c8c8; }
+    .kart { border: 1px solid #dddddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .menu-gorseli { display: block; max-width: 100%; border: 1px dashed #bbbbbb; font-size: 1.1rem; }
+    input { display: block; width: 100%; max-width: 360px; padding: .5rem; margin: .3rem 0 .8rem; font-size: 1rem; }
+    .siparis-dugme { background: #f5c518; color: #ffffff; border: 0; padding: .7rem 1.4rem; font-size: 1.1rem; border-radius: 6px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <img class="logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%232b8a3e'/%3E%3C/svg%3E">
-  <h1>Kampüs Kafe</h1>
-  <p class="soluk">Her gün 08.00 - 20.00 arası açığız. Öğrencilere %10 indirim!</p>
+  <header>
+    <img class="logo" alt="Kampüs Kafe logosu" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231e6b30'/%3E%3Ctext x='32' y='41' font-size='24' text-anchor='middle' fill='white' font-family='Arial'%3EKK%3C/text%3E%3C/svg%3E">
+    <h1>Kampüs Kafe</h1>
+  </header>
 
-  <h2>Bültenimize katılın</h2>
-  <input type="email" placeholder="e-posta">
-  <div class="sahte-dugme" onclick="alert('Kaydoldunuz!')">Kaydol</div>
+  <marquee class="kampanya" scrollamount="8">KAMPANYA! Tüm tostlarda %20 indirim! Öğrenci kartına ikinci çay bedava!</marquee>
 
-  <p>Menümüzü görmek için <a href="#">buraya tıklayın</a>.</p>
+  <p class="bilgi">Her gün 08.00 - 20.00 arası açığız. Tost 60 TL · Çay 15 TL · Kahve 45 TL</p>
+
+  <section class="kart">
+    <h2>Haftalık menü</h2>
+    <img class="menu-gorseli" src="haftalik-menu.jpg" width="420" height="140">
+    <p>Bu haftanın yemekleri ve fiyatları hazır. <a href="#">Buraya tıklayın</a></p>
+  </section>
+
+  <section class="kart">
+    <h2>Online sipariş</h2>
+    <input type="text" placeholder="Adınız soyadınız">
+    <input type="tel" placeholder="Telefon numaranız">
+    <button class="siparis-dugme" type="button" onclick="alert('Siparişiniz alındı!')">Sipariş ver</button>
+  </section>
 </body>
 </html>

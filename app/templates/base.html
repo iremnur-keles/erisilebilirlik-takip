@@ -14,9 +14,10 @@
       <nav aria-label="Ana menü">
         <ul>
           <li><a href="{{ url_for('web.bulgu_listesi') }}">Bulgular</a></li>
-          <li><a href="{{ url_for('web.bulgu_yeni') }}">Yeni bulgu</a></li>
+          <li><a href="{{ url_for('web.siteler') }}">Siteler ve tarama</a></li>
+          <li><a href="{{ url_for('web.bulgu_yeni') }}">Elle bulgu ekle</a></li>
           <li><a href="{{ url_for('web.istatistik') }}">İstatistik</a></li>
-          <li><a href="{{ url_for('web.ornek_site') }}">Örnek site</a></li>
+          <li><a href="{{ url_for('web.ornek_site') }}" target="_blank" rel="noopener">Örnek site<span class="gizli"> (yeni sekmede açılır)</span> ↗</a></li>
         </ul>
       </nav>
     </div>

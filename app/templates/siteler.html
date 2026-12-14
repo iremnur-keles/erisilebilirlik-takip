@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block baslik %}Siteler ve tarama{% endblock %}
+{% block icerik %}
+<h1>Siteler ve tarama</h1>
+
+<section class="kart vurgulu" aria-labelledby="yeni-tarama">
+  <h2 id="yeni-tarama">Yeni tarama</h2>
+  {% include "parcalar/tara_formu.html" %}
+</section>
+
+<h2>Kayıtlı siteler</h2>
+{% if siteler %}
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Site</th>
+      <th scope="col">Erişilebilirlik puanı</th>
+      <th scope="col">Açık bulgu</th>
+      <th scope="col">Son tarama</th>
+      <th scope="col">İşlem</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in siteler %}
+    <tr>
+      <td>
+        <a href="{{ url_for('web.site_detay', site_id=s.id) }}">{{ s.ad }}</a><br>
+        <span class="aciklama">{{ s.url }}</span>
+        {% if s.dosya %}<br><span class="rozet kaynak-tarama">Sistemde barındırılıyor: otomatik düzeltilebilir</span>{% endif %}
+      </td>
+      <td>
+        {% if s.son_tarama %}{% set puan = s.son_tarama.puan %}{% include "parcalar/puan.html" %}
+        {% else %}<span class="aciklama">Henüz taranmadı</span>{% endif %}
+      </td>
+      <td>{{ s.acik_bulgu }}</td>
+      <td>{{ s.son_tarama.tarih.replace("T", " ") if s.son_tarama else "—" }}</td>
+      <td>
+        <form method="post" action="{{ url_for('web.site_tara', site_id=s.id) }}">
+          <button type="submit">{{ "Yeniden tara" if s.son_tarama else "Tara" }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Henüz kayıtlı site yok. Yukarıya bir adres yapıştırıp tarayın.</p>
+{% endif %}
+
+<section class="kart sifirla" aria-labelledby="demo-baslik">
+  <h2 id="demo-baslik">Demo verilerini sıfırla</h2>
+  <p class="aciklama">Sunumdan önce kullanın: örnek site ilk (hatalı) haline döner, tüm taramalar ve bulgular silinir,
+    örnek veriler yeniden yüklenir.</p>
+  <form method="post" action="{{ url_for('web.demo_verilerini_sifirla') }}"
+        onsubmit="return confirm('Tüm veriler silinip örnek veriler yeniden yüklenecek. Emin misiniz?');">
+    <button type="submit" class="tehlike">Demo verilerini sıfırla</button>
+  </form>
+</section>
+{% endblock %}
